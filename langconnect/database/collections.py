@@ -286,8 +286,25 @@ class Collection:
         """Add one or more documents to the collection."""
         details = await self._get_details_or_raise()
         store = get_vectorstore(collection_name=details["table_id"])
-        added_ids = store.add_documents(documents)
-        return added_ids
+        
+        # Processar documentos em lotes para evitar exceder o limite de tokens da OpenAI
+        batch_size = 50  # Ajuste este valor conforme necessário
+        all_added_ids = []
+        
+        # Processar documentos em lotes
+        for i in range(0, len(documents), batch_size):
+            batch = documents[i:i+batch_size]
+            try:
+                logger.info(f"Processando lote {i//batch_size + 1} com {len(batch)} documentos")
+                batch_ids = store.add_documents(batch)
+                all_added_ids.extend(batch_ids)
+            except Exception as e:
+                # Se um lote falhar, registre o erro e continue com o próximo lote
+                logger.error(f"Erro ao adicionar lote {i//batch_size + 1}: {str(e)}")
+                # Se quiser falhar completamente em caso de erro, descomente a linha abaixo
+                # raise e
+        
+        return all_added_ids
 
     async def delete(
         self,

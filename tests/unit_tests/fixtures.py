@@ -10,7 +10,7 @@ from langconnect.server import APP
 
 def reset_db() -> None:
     """Hacky code to initialize the database. This needs to be fixed."""
-    if config.POSTGRES_DB != "langchain_test":
+    if config.POSTGRES_DB != "postgres":
         raise AssertionError(
             "Attempting to run unit tests with a non-test database. "
             "Please set the database to 'test' before running tests."
